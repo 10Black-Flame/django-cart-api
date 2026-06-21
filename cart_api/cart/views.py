@@ -27,23 +27,19 @@ def add_item(request):
             {"error": "Insufficient stock."},
             status=status.HTTP_400_BAD_REQUEST
         )
-if quantity > product.Stock:
-        return Response(
-            {"error": "Insufficient stock available."},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-cart_item, created = CartItem.objects.get_or_create(
+    
+    cart_item, created = CartItem.objects.get_or_create(
         product=product,
-)
+    )
 
-if not created:
-    cart_item.quantity += quantity
-else:
-    cart_item.quantity = quantity
+    if not created:
+        cart_item.quantity += quantity
+    else:
+        cart_item.quantity = quantity
 
-cart_item.save()
+    cart_item.save()
 
-return Response(
+    return Response(
      CartItemSerializer(cart_item).data,
     status=status.HTTP_201_CREATED
 )
