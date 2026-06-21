@@ -43,3 +43,58 @@ def add_item(request):
      CartItemSerializer(cart_item).data,
     status=status.HTTP_201_CREATED
 )
+
+@api_view(['PUT'])
+def update_item(request, item_id):
+
+    try:
+        cart_item = CartItem.objects.get(id=item_id)
+    except CartItem.DoesNotExist:
+        return Response(
+            {'error': 'Cart item not found'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    quantity = int(request.data.get('quantity'))
+
+    if quantity > cart_item.product.stock:
+        return Response(
+            {'error': 'Insufficient stock'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    cart_item.quantity = quantity
+    cart_item.save()
+
+    return Response(
+        CartItemSerializer(cart_item).data
+    )
+
+@api_view(['DELETE'])
+def remove_item(request, item_id):
+
+    try:
+        cart_item = CartItem.objects.get(id=item_id)
+    except CartItem.DoesNotExist:
+        return Response(
+            {'error': 'Cart item not found'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    cart_item.delete()
+
+    return Response(
+        {'message': 'Item removed'}
+    )
+
+@api_view(['GET'])
+def get_cart(request):
+
+    items = CartItem.objects.all()
+
+    serializer = CartItemSerializer(
+        items,
+        many=True
+    )
+
+    return Response(serializer.data)
