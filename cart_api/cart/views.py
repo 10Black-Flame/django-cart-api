@@ -22,7 +22,7 @@ def add_item(request):
             status=status.HTTP_404_NOT_FOUND
         )
     
-    if quantity > product.Stock:
+    if quantity > product.stock:
         return Response(
             {"error": "Insufficient stock."},
             status=status.HTTP_400_BAD_REQUEST
