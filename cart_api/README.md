@@ -22,9 +22,9 @@ A simple Django REST API for managing a shopping cart. This project demonstrates
 ```text
 cart_api/
 ├── cart/
-│   ├── migrations/
+│   ├── migrations/ 
 │   ├── models.py
-│   ├── serializers.py
+│   ├── serializers.py   
 │   ├── urls.py
 │   └── views.py
 ├── config/
@@ -41,7 +41,7 @@ cart_api/
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/10Black-Flame/django-cart-api.git
 cd cart_api
 ```
 
@@ -137,12 +137,3 @@ Example request body:
 ## Notes
 
 This project is a beginner-friendly example of building a RESTful cart API with Django. It is intended for learning and demonstration purposes rather than production use.
-
-## Future Improvements
-
-Possible enhancements include:
-
-- Add product creation endpoints
-- Add authentication and authorization
-- Improve cart logic with totals and checkout flow
-- Add tests for API behavior
