@@ -12,7 +12,7 @@ from .serializers import CartItemSerializer
 @api_view(['POST'])
 def add_item(request):
     product_id = request.data.get('product_id')
-    quantity = int(request.data.get('quantity', 1))
+    quantity = int(request.data.get('quantity', 1)) 
 
     try:
         product = Product.objects.get(id=product_id)
