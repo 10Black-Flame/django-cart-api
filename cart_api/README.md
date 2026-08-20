@@ -1,139 +1,83 @@
 # Django Cart API
 
-A simple Django REST API for managing a shopping cart. This project demonstrates how to build a basic cart system with Django and Django REST Framework, using SQLite for data storage.
+A Django REST Framework shopping cart API. Each authenticated user has one cart, and each product can appear only once in that cart.
 
-## Features
+## Requirements and installation
 
-- Add products to the cart
-- Update the quantity of an existing cart item
-- Remove items from the cart
-- View all items currently in the cart
-- Enforce basic stock checks before adding or updating items
-
-## Tech Stack
-
-- Python
-- Django
-- Django REST Framework
-- SQLite
-
-## Project Structure
-
-```text
-cart_api/
-├── cart/
-│   ├── migrations/ 
-│   ├── models.py
-│   ├── serializers.py   
-│   ├── urls.py
-│   └── views.py
-├── config/
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── db.sqlite3
-├── manage.py
-└── README.md
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-## Getting Started
+From the directory containing `manage.py`, configure the environment and migrate:
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/10Black-Flame/django-cart-api.git
-cd cart_api
-```
-
-### 2. Create and activate a virtual environment
-
-On Windows:
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-### 3. Install dependencies
-
-```bash
-pip install django djangorestframework
-```
-
-### 4. Apply database migrations
-
-```bash
+```powershell
+$env:DJANGO_SECRET_KEY = 'replace-with-a-random-secret'
+$env:DJANGO_DEBUG = 'true'
+$env:DJANGO_ALLOWED_HOSTS = '127.0.0.1,localhost'
 python manage.py migrate
-```
-
-### 5. Run the development server
-
-```bash
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-The API will be available at:
+`DJANGO_SECRET_KEY` is required for production. `DJANGO_DEBUG` defaults to `False`; `DJANGO_ALLOWED_HOSTS` defaults to `127.0.0.1,localhost`. Do not commit `.env`, databases, virtual environments, or secrets.
+
+## Architecture
 
 ```text
-http://127.0.0.1:8000/
+User -> Cart -> CartItem -> Product
 ```
 
-## API Endpoints
+A cart is created automatically when an authenticated user first views or adds to it. Cart item quantities must be positive and cannot exceed current product stock. The database enforces one product per cart and a minimum quantity of one.
 
-All cart routes are prefixed with:
+## Authentication
 
-```text
-/api/cart/
-```
+All cart endpoints require authentication. The project supports DRF session authentication and HTTP Basic authentication. For local browser use, log in through Django admin; API clients may send an `Authorization: Basic ...` header.
 
-### Add item to cart
+## Endpoints
 
-- Method: POST
-- URL: `/api/cart/add-item/`
+All routes use the `/api/cart/` prefix.
 
-Example request body:
+### Add item
+
+`POST /api/cart/add-item/`
 
 ```json
-{
-  "product_id": 1,
-  "quantity": 2
-}
+{"product_id": 1, "quantity": 2}
 ```
 
-### Update cart item
+Adding an existing product increases its cart quantity. The final quantity must not exceed stock.
 
-- Method: PUT
-- URL: `/api/cart/update-item/<item_id>/`
+### View cart
 
-Example request body:
+`GET /api/cart/get-cart/`
+
+Returns only the authenticated user's items:
 
 ```json
-{
-  "quantity": 3
-}
+[{"id": 1, "product": 1, "product_name": "Laptop", "quantity": 2}]
 ```
 
-### Remove cart item
+### Update item
 
-- Method: DELETE
-- URL: `/api/cart/remove-item/<item_id>/`
-
-### Get cart contents
-
-- Method: GET
-- URL: `/api/cart/get-cart/`
-
-## Example Response
+`PUT /api/cart/update-item/<item_id>/`
 
 ```json
-{
-  "id": 1,
-  "product": 1,
-  "product_name": "Laptop",
-  "quantity": 2
-}
+{"quantity": 3}
 ```
 
-## Notes
+The item must belong to the authenticated user's cart.
 
-This project is a beginner-friendly example of building a RESTful cart API with Django. It is intended for learning and demonstration purposes rather than production use.
+### Remove item
+
+`DELETE /api/cart/remove-item/<item_id>/`
+
+Returns `204 No Content` when successful.
+
+## Common responses
+
+- `401 Unauthorized`: authentication is required or invalid.
+- `400 Bad Request`: invalid quantity, missing fields, or quantity greater than stock.
+- `404 Not Found`: the requested cart item is not in the authenticated user's cart.
+- A nonexistent `product_id` is reported as a DRF validation error.
